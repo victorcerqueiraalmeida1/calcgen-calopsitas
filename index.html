@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+	
+  <meta charset="utf-8" />
+  <title>Calculadora Genética de Calopsitas</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b8a9e">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f5f7fa; color:#333; padding:24px; }
+
+    h2 { text-align:center; margin-bottom:24px; color:#2c3e50; }
+    .container { display:flex; flex-wrap:wrap; gap:24px; justify-content:center; margin-bottom:24px; }
+    .box { background:white; border-radius:12px; padding:20px; flex:1 1 280px; max-width:300px; box-shadow:0 6px 18px rgba(0,0,0,0.08); }
+    .box h3 { margin-bottom:12px; color:#34495e; text-align:center; }
+    .section-title { font-weight:600; margin-top:12px; margin-bottom:8px; color:#2c3e50; }
+    label { display:block; margin-bottom:6px; cursor:pointer; transition: color 0.2s; }
+    label:hover { color:#3498db; }
+    input[type=checkbox] { margin-right:8px; transform:scale(1.2); cursor:pointer; }
+    .buttons { text-align:center; margin-bottom:24px; }
+    button { 
+      padding:10px 20px; margin:0 8px; font-size:16px; border:none; border-radius:8px; cursor:pointer; 
+      transition: all 0.2s ease; font-weight:600;
+    }
+    button:hover { opacity:0.9; transform:translateY(-2px); }
+    button:active { transform:translateY(0); }
+    .btn-calc { background:#3498db; color:white; }
+    .btn-reset { background:#e74c3c; color:white; }
+    .result { 
+      background:white; padding:20px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.08);
+      white-space:pre-line; font-weight:500; color:#2c3e50; max-width:600px; margin:0 auto; line-height:1.6;
+    }
+    .bird-preview { text-align:center; margin-bottom:12px; }
+    .bird-preview img { max-width:100%; border-radius:12px; }
+    @media(max-width:640px){ .container { flex-direction:column; align-items:center; } }
+  </style>
+</head>
+<body>
+  <h2>Calculadora Genética de Calopsitas</h2>
+
+  <div class="container">
+    <div class="box">
+      <h3>Macho</h3>
+      <div id="previewMacho" class="bird-preview">
+        <img src="https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cinza.png" alt="Cinza">
+      </div>
+      <div class="section-title">Visual</div>
+      <label><input type="checkbox" name="machoVisual" value="Canela"> Canela</label>
+      <label><input type="checkbox" name="machoVisual" value="Ino"> Ino</label>
+      <label><input type="checkbox" name="machoVisual" value="Opalino"> Opalino</label>
+      <label><input type="checkbox" name="machoVisual" value="Cara Branca"> Cara Branca</label>
+      <label><input type="checkbox" name="machoVisual" value="Arlequim"> Arlequim</label>
+
+      <div class="section-title">Portador</div>
+      <label><input type="checkbox" name="machoPortador" value="Canela"> Canela</label>
+      <label><input type="checkbox" name="machoPortador" value="Ino"> Ino</label>
+      <label><input type="checkbox" name="machoPortador" value="Opalino"> Opalino</label>
+      <label><input type="checkbox" name="machoPortador" value="Cara Branca"> Cara Branca</label>
+      <label><input type="checkbox" name="machoPortador" value="Arlequim"> Arlequim</label>
+    </div>
+
+    <div class="box">
+      <h3>Fêmea</h3>
+      <div id="previewFemea" class="bird-preview">
+        <img src="https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cinza.png" alt="Cinza">
+      </div>
+      <div class="section-title">Visual</div>
+      <label><input type="checkbox" name="femeaVisual" value="Canela"> Canela</label>
+      <label><input type="checkbox" name="femeaVisual" value="Ino"> Ino</label>
+      <label><input type="checkbox" name="femeaVisual" value="Opalino"> Opalino</label>
+      <label><input type="checkbox" name="femeaVisual" value="Cara Branca"> Cara Branca</label>
+      <label><input type="checkbox" name="femeaVisual" value="Arlequim"> Arlequim</label>
+
+      <div class="section-title">Portador</div>
+      <label><input type="checkbox" name="femeaPortador" value="Cara Branca"> Cara Branca</label>
+      <label><input type="checkbox" name="femeaPortador" value="Arlequim"> Arlequim</label>
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button class="btn-calc" onclick="calcular()">Calcular</button>
+    <button class="btn-reset" onclick="resetar()">Resetar</button>
+  </div>
+
+  <div class="result" id="resultado"></div>
+
+  <script>
+    const MUTATIONS = [
+      { name: "Canela", type: "sex-linked" },
+      { name: "Ino", type: "sex-linked" },
+      { name: "Opalino", type: "sex-linked" },
+      { name: "Cara Branca", type: "autosomal-recessive" },
+      { name: "Arlequim", type: "autosomal-recessive" }
+    ];
+
+    const imagens = {
+      macho: {
+        "Cinza": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cinza.png",
+        "Canela": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/canela.png",
+        "Ino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/ino.png",
+        "Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/perola.png",
+        "Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cinza_cara_branca.png",
+        "Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/arlequim.png",
+        "Canela+Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/canela_perola.png",
+        "Canela+Ino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/canela_ino.png",
+        "Canela+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/arlequim_canela.png",
+        "Canela+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_canela.png",
+        "Ino+Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/ino_perola.png",
+        "Ino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_ino.png",
+        "Ino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/arlequim_ino.png",
+        "Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_perola.png",
+        "Opalino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/arlequim_perola.png",
+        "Canela+Ino+Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/canela_ino_perola.png",
+        "Canela+Ino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_canela_ino.png",
+        "Canela+Ino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/arlequim_canela_ino.png",
+        "Ino+Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_ino_perola.png",
+        "Ino+Opalino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/arlequim_ino_perola.png",
+        "Opalino+Cara Branca+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_arlequim_perola.png",
+        "Canela+Ino+Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_canela_ino_perola.png",
+        "Canela+Ino+Opalino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/arlequim_canela_ino_perola.png",
+        "Ino+Opalino+Cara Branca+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_arlequim_ino_perola.png",
+        "Canela+Ino+Opalino+Cara Branca+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_arlequim_canela_ino_perola.png",
+	"Canela+Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/macho/cara_branca_canela_perola.png"
+      },
+      femea: {
+        "Cinza": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cinza.png",
+        "Canela": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/canela.png",
+        "Ino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/ino.png",
+        "Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/perola.png",
+        "Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cinza_cara_branca.png",
+        "Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/arlequim.png",
+        "Canela+Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/canela_perola.png",
+        "Canela+Ino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/canela_ino.png",
+        "Canela+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/arlequim_canela.png",
+        "Canela+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_canela.png",
+        "Ino+Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/ino_perola.png",
+        "Ino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_ino.png",
+        "Ino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/arlequim_ino.png",
+        "Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_perola.png",
+        "Opalino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/arlequim_perola.png",
+        "Canela+Ino+Opalino": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/canela_ino_perola.png",
+        "Canela+Ino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_canela_ino.png",
+        "Canela+Ino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/arlequim_canela_ino.png",
+        "Ino+Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_ino_perola.png",
+        "Ino+Opalino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/arlequim_ino_perola.png",
+        "Opalino+Cara Branca+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_arlequim_perola.png",
+        "Canela+Ino+Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_canela_ino_perola.png",
+        "Canela+Ino+Opalino+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/arlequim_canela_ino_perola.png",
+        "Ino+Opalino+Cara Branca+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_arlequim_ino_perola.png",
+        "Canela+Ino+Opalino+Cara Branca+Arlequim": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_arlequim_canela_ino_perola.png",
+	"Canela+Opalino+Cara Branca": "https://calculadora.birdiscovery.com.br/wp-content/themes/customtheme/assets/images/femea/cara_branca_canela_perola.png"
+      }
+    };
+
+    function getChecks(name){ return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(c=>c.value); }
+
+    function alleleFractionFromInputs(mutName, machoVisual, machoPortador, femeaVisual, femeaPortador){
+      if(MUTATIONS.find(m=>m.name===mutName).type==='sex-linked'){
+        const maleFrac = machoVisual.includes(mutName)?1:(machoPortador.includes(mutName)?0.5:0);
+        const femaleFrac = femeaVisual.includes(mutName)?1:0;
+        return { maleFrac, femaleFrac };
+      }else{
+        const maleFrac = machoVisual.includes(mutName)?1:(machoPortador.includes(mutName)?0.5:0);
+        const femaleFrac = femeaVisual.includes(mutName)?1:(femeaPortador.includes(mutName)?0.5:0);
+        return { maleFrac, femaleFrac };
+      }
+    }
+
+    function outcomesForMutation(mutName, machoVisual, machoPortador, femeaVisual, femeaPortador){
+      const type = MUTATIONS.find(m=>m.name===mutName).type;
+      const { maleFrac: pm, femaleFrac: pf } = alleleFractionFromInputs(mutName, machoVisual, machoPortador, femeaVisual, femeaPortador);
+      if(type==='sex-linked'){
+        const daughters={visual:pm, carrier:0, ancestral:1-pm};
+        const sons={visual:pm*pf, carrier:pm*(1-pf)+(1-pm)*pf, ancestral:(1-pm)*(1-pf)};
+        return {sons,daughters};
+      }else{
+        const visual=pm*pf, carrier=pm*(1-pf)+(1-pm)*pf, ancestral=(1-pm)*(1-pf);
+        return { sons:{visual,carrier,ancestral}, daughters:{visual,carrier,ancestral} };
+      }
+    }
+
+    function combineOutcomes(perMutResults, sex){
+      const lists=perMutResults.map(m=>{const o=m.outcomes[sex]; return [{mut:m.mutName,status:'visual',p:o.visual},{mut:m.mutName,status:'carrier',p:o.carrier},{mut:m.mutName,status:'ancestral',p:o.ancestral}].filter(x=>x.p>0);});
+      const results=[];
+      function rec(i, visibleArr, carrierArr, prob){
+        if(i===lists.length){ results.push({visible:[...visibleArr], carriers:[...carrierArr], prob}); return;}
+        for(const opt of lists[i]){
+          const nextProb=prob*opt.p;
+          if(nextProb===0) continue;
+          if(opt.status==='visual'){visibleArr.push(opt.mut); rec(i+1,visibleArr,carrierArr,nextProb); visibleArr.pop();}
+          else if(opt.status==='carrier'){carrierArr.push(opt.mut); rec(i+1,visibleArr,carrierArr,nextProb); carrierArr.pop();}
+          else rec(i+1,visibleArr,carrierArr,nextProb);
+        }
+      }
+      rec(0,[],[],1);
+      return results.filter(r=>r.prob>0).sort((a,b)=>b.prob-a.prob);
+    }
+
+    function formatPercentArray(entries){
+      if(!entries.length) return [];
+      const raw=entries.map(e=>e.prob*100);
+      const rounded=raw.map(v=>Math.round(v*10)/10);
+      const sumRounded=rounded.reduce((s,x)=>s+x,0);
+      let diff=Math.round((100-sumRounded)*10)/10;
+      if(Math.abs(diff)>=0.1){ let idx=raw.indexOf(Math.max(...raw)); rounded[idx]=Math.round((rounded[idx]+diff)*10)/10; diff=0; }
+      return rounded.map(v=>(Math.abs(Math.round(v)-v)<1e-9)?String(Math.round(v))+'%':v.toFixed(1)+'%');
+    }
+
+    // Atualiza pré-visualização do macho/fêmea
+    function updatePreview(sex){
+      const visual = getChecks(sex+'Visual');
+      const name = visual.length ? visual.join('+') : 'Cinza';
+      const imgSrc = imagens[sex][name] || imagens[sex]['Cinza'];
+      const preview = document.getElementById(sex==='macho'?'previewMacho':'previewFemea');
+      preview.innerHTML = `<img src="${imgSrc}" alt="${name}">`;
+    }
+
+    document.querySelectorAll('input[name^="macho"]').forEach(c=>c.addEventListener('change', ()=>updatePreview('macho')));
+    document.querySelectorAll('input[name^="femea"]').forEach(c=>c.addEventListener('change', ()=>updatePreview('femea')));
+
+    function calcular(){
+      const machoVisual=getChecks('machoVisual');
+      const machoPortador=getChecks('machoPortador');
+      const femeaVisual=getChecks('femeaVisual');
+      const femeaPortador=getChecks('femeaPortador');
+
+      const perMut=MUTATIONS.map(m=>({mutName:m.name, outcomes:outcomesForMutation(m.name, machoVisual,machoPortador,femeaVisual,femeaPortador)}));
+      const sonsComb=combineOutcomes(perMut,'sons');
+      const daughtersComb=combineOutcomes(perMut,'daughters');
+      const sonsPercents=formatPercentArray(sonsComb);
+      const daughtersPercents=formatPercentArray(daughtersComb);
+
+      function buildLines(combList, percents, sex){
+        if(!combList.length) return [`<img src="${imagens[sex]['Cinza']}" style="max-width:100px; margin-right:8px;"> Cinza`];
+        return combList.map((c,i)=>{
+          const visibleText = c.visible.length ? c.visible.join(' ') : 'Cinza';
+          const carriersText = c.carriers.length ? ' / '+c.carriers.join(' ') : '';
+          const imgSrc = imagens[sex][c.visible.join('+')] || imagens[sex]['Cinza'];
+          return `<img src="${imgSrc}" style="max-width:100px; margin-right:8px;"> ${percents[i]} ${visibleText}${carriersText}`;
+        });
+      }
+
+      const sonsLines = buildLines(sonsComb, sonsPercents, 'macho');
+      const daughtersLines = buildLines(daughtersComb, daughtersPercents, 'femea');
+
+      let out = 'Resultados esperados:\n\nMachos:\n';
+      out += sonsLines.join('\n');
+      out += '\n\nFêmeas:\n';
+      out += daughtersLines.join('\n');
+      document.getElementById('resultado').innerHTML = out;
+    }
+
+    function resetar(){
+      document.querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false);
+      updatePreview('macho');
+      updatePreview('femea');
+      document.getElementById('resultado').innerHTML='';
+    }
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('SW registrado'))
+    .catch(err => console.log('Erro SW:', err));
+}
+
+  </script>
+</body>
+</html>
